@@ -1,0 +1,9 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[project]
+name = "temperature-converter"
+version = "0.1.0"
+description = "Independent temperature conversion workload for NeuroForge Nexus"
+requires-python = ">=3.12"

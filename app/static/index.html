@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Convert temperatures between Celsius, Fahrenheit and Kelvin.">
+  <title>Temperature Converter</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <p class="eyebrow">NEUROFORGE DEMONSTRATION WORKLOAD</p>
+      <h1>Temperature <span>Converter</span></h1>
+      <p class="sub">A small service with a real API, health checks and a container build.</p>
+    </header>
+    <section class="panel" aria-label="Temperature conversion">
+      <label for="temperature">Temperature</label>
+      <input id="temperature" type="number" step="any" value="100">
+      <div class="units">
+        <div><label for="from">From</label><select id="from"><option value="celsius">Celsius</option><option value="fahrenheit">Fahrenheit</option><option value="kelvin">Kelvin</option></select></div>
+        <div class="swap" aria-hidden="true">→</div>
+        <div><label for="to">To</label><select id="to"><option value="fahrenheit">Fahrenheit</option><option value="celsius">Celsius</option><option value="kelvin">Kelvin</option></select></div>
+      </div>
+      <button id="convert">Convert temperature</button>
+      <output id="result" aria-live="polite">212 °F</output>
+      <p id="error" role="alert"></p>
+    </section>
+    <footer><a href="/docs">API documentation</a><span>·</span><a href="/version">Build version</a><span>·</span><a href="/health/ready">Readiness</a></footer>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const symbols = {celsius: "°C", fahrenheit: "°F", kelvin: "K"};
+    $("convert").addEventListener("click", async () => {
+      $("error").textContent = "";
+      try {
+        const response = await fetch("/api/v1/convert", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({
+            value: Number($("temperature").value),
+            from_unit: $("from").value,
+            to_unit: $("to").value
+          })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Conversion failed");
+        $("result").textContent = `${data.output.value} ${symbols[data.output.unit]}`;
+      } catch (error) {
+        $("error").textContent = error.message;
+      }
+    });
+  </script>
+</body>
+</html>
